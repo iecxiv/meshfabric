@@ -106,9 +106,10 @@ private class ServerVersionChannel(private val source:MeshCentralClient) {
     @Synchronized fun refresh() { if(available()) socket?.let { query(it,generation) } }
     @Synchronized fun requestUpdate(proposal:VersionProposal):Boolean {
         if(!available() || state.value.tags!=proposal.base || !mayUpdateServer(proposal.base,proposal.version)) return false
+        val current=socket
+        if(current==null) { fail(generation,"connection"); return false }
         reviewed=proposal
-        pending("permission","checking")
-        if(socket?.send("{\"action\":\"userinfo\"}")!=true) fail(generation,"connection")
+        sendReviewed(current,generation)
         return true
     }
     private fun sendReviewed(webSocket:WebSocket,epoch:Long) {
@@ -118,7 +119,7 @@ private class ServerVersionChannel(private val source:MeshCentralClient) {
         attempted=true
         state.update { it.copy(attempted=true) }
         pending("update","sent")
-        if(!webSocket.send(serverUpdateRequest(proposal.version))) fail(epoch,"connection")
+        if(!webSocket.send(serverUpdateRequest(proposal.version,proposal.channel))) fail(epoch,"connection")
     }
     @Synchronized fun timeout(token:Long) { if(state.value.pending.isNotEmpty() && state.value.sequence==token) fail(generation,"timeout") }
     @Synchronized private fun fail(epoch:Long,notice:String) {
@@ -198,7 +199,7 @@ private class ServerVersionChannel(private val source:MeshCentralClient) {
             Text(label("Actual: ","Current: ")+exact.base.current.orEmpty())
             Text((if(exact.channel=="stable") label("Estable: ","Stable: ") else label("Última: ","Latest: "))+exact.version)
             Text(label("Se solicitará exactamente esta versión, no un alias móvil. Puede ser anterior a la instalada. El servidor puede reiniciarse y cerrar sesiones. No habrá reintento automático.","Exactly this version will be requested, not a moving alias. It may be older than the installed version. The server may restart and close sessions. No automatic retry."),color=MaterialTheme.colorScheme.error)
-            SelectionContainer { Text(serverUpdateRequest(exact.version),fontFamily=FontFamily.Monospace,style=MaterialTheme.typography.bodySmall) }
+            SelectionContainer { Text(serverUpdateRequest(exact.version,exact.channel),fontFamily=FontFamily.Monospace,style=MaterialTheme.typography.bodySmall) }
         }
     },confirmButton={ TextButton(enabled=enabled && state.tags==exact.base,onClick={ proposal=null; channel?.requestUpdate(exact) }) { Text(label("Actualizar a ","Update to ")+exact.version) } },dismissButton={ TextButton(onClick={ proposal=null }) { Text(label("Cancelar","Cancel")) } }) }
 }
