@@ -272,6 +272,14 @@ A request being sent or accepted is not the same as an action being executed. Me
 
 Guide and acceptance checklist: [Device sessions and chat](docs/device-sessions.md).
 
+### Optional app updates (since 1.5.2)
+
+- Optional check for new releases on GitHub, **off by default**, with a manual "Check for updates now" button in Settings.
+- Downloads come only from this repository's releases and are verified with SHA-256; Android always asks you to confirm the installation.
+- Bypasses the checks of F-Droid and other stores; leave it off if you prefer store updates.
+
+Guide: [Optional app updates](docs/updates.md).
+
 ### Activity
 
 - View recent local action requests, server events, errors, and available command output.

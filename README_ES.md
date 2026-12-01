@@ -264,6 +264,14 @@ Enviar o aceptar una solicitud no equivale a ejecutarla. MeshFabric informa de r
 
 Guía y lista de aceptación: [Sesiones y chat de dispositivos](docs/es/device-sessions.md).
 
+### Actualizaciones opcionales de la app (desde 1.5.2)
+
+- Búsqueda opcional de versiones nuevas en GitHub, **desactivada por defecto**, con un botón manual «Buscar actualizaciones ahora» en Ajustes.
+- Las descargas proceden solo de las releases de este repositorio y se verifican con SHA-256; Android siempre te pide confirmar la instalación.
+- Omite las comprobaciones de F-Droid y de otras tiendas; déjala desactivada si prefieres las actualizaciones de la tienda.
+
+Guía: [Actualizaciones opcionales de la app](docs/es/updates.md).
+
 ### Actividad
 
 - Solicitudes locales recientes, eventos del servidor, errores y salida de comandos disponible.
