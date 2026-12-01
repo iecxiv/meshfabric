@@ -16,7 +16,12 @@ internal fun serverVersionTags(raw:String):ServerVersionTags?=runCatching {
     ServerVersionTags(version("current"),version("stable"),version("latest"))
 }.getOrNull()
 internal fun mayUpdateServer(tags:ServerVersionTags,version:String)=tags.current!=null && validServerVersion(version) && version!=tags.current && (version==tags.stable || version==tags.latest)
-internal fun serverUpdateRequest(version:String):String {
+/** Same shape as the MeshCentral web UI: {"action":"serverupdate","tag":"stable","version":"x.y.z"}. tag is optional for backwards compatibility. */
+internal fun serverUpdateRequest(version:String,tag:String?=null):String {
     require(validServerVersion(version))
-    return Gson().toJson(linkedMapOf("action" to "serverupdate","version" to version))
+    require(tag==null || tag=="stable" || tag=="latest")
+    val request=linkedMapOf("action" to "serverupdate")
+    if(tag!=null) request["tag"]=tag
+    request["version"]=version
+    return Gson().toJson(request)
 }
