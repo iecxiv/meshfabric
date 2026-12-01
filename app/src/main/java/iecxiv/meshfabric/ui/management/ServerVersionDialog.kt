@@ -106,9 +106,10 @@ private class ServerVersionChannel(private val source:MeshCentralClient) {
     @Synchronized fun refresh() { if(available()) socket?.let { query(it,generation) } }
     @Synchronized fun requestUpdate(proposal:VersionProposal):Boolean {
         if(!available() || state.value.tags!=proposal.base || !mayUpdateServer(proposal.base,proposal.version)) return false
+        val current=socket
+        if(current==null) { fail(generation,"connection"); return false }
         reviewed=proposal
-        pending("permission","checking")
-        if(socket?.send("{\"action\":\"userinfo\"}")!=true) fail(generation,"connection")
+        sendReviewed(current,generation)
         return true
     }
     private fun sendReviewed(webSocket:WebSocket,epoch:Long) {
