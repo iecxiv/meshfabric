@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upd_title">Updates from GitHub</string>
+    <string name="upd_desc">Optional and off by default. Looks for new releases at github.com/iecxiv/meshfabric.</string>
+    <string name="upd_check_now">Check for updates now</string>
+    <string name="upd_checking">Checking…</string>
+    <string name="upd_up_to_date">You are using the latest version.</string>
+    <string name="upd_check_failed">Could not check for updates.</string>
+    <string name="upd_available">Version %1$s is available</string>
+    <string name="upd_install">Download and install</string>
+    <string name="upd_need_permission">Allow this app to install updates, then tap the button again.</string>
+    <string name="upd_install_failed">Update failed: %1$s</string>
+    <string name="upd_consent_title">Enable update checks?</string>
+    <string name="upd_consent_msg">MeshFabric will contact github.com/iecxiv/meshfabric about once a day to look for new releases. Installing an update always needs your confirmation. This bypasses the checks of F-Droid and other app stores.</string>
+    <string name="upd_consent_fdroid">You installed MeshFabric from F-Droid. Updating through F-Droid is recommended.</string>
+    <string name="upd_enable">Enable</string>
+    <string name="upd_notif_title">MeshFabric update available</string>
+    <string name="upd_notif_text">Version %1$s is available.</string>
+    <string name="upd_channel">App updates</string>
+</resources>

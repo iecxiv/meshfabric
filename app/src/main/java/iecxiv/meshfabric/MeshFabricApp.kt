@@ -16,7 +16,7 @@ class MeshFabricApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        instance=this
+        instance=this; iecxiv.meshfabric.update.UpdateScheduler.checkIfDue(this)
         registerNetworkCallback()
     }
 

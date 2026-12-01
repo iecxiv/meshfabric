@@ -115,4 +115,6 @@ internal fun DisconnectAllConfirmationSetting() {
             Switch(checked = enabled, onCheckedChange = null)
         }
     }
+    // Optional, opt-in update settings card (rendered right below this setting).
+    UpdateSettingsCard()
 }
