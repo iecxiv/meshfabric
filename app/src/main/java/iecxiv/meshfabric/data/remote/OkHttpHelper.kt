@@ -11,9 +11,13 @@ import javax.net.ssl.X509TrustManager
 
 object OkHttpHelper {
 
+    // Short connect timeout: when the private (VPN-only) URL is resolved before the tunnel is up,
+    // the attempt fails fast and ControlRetry tries again, instead of waiting 15 s per attempt.
+    private const val CONNECT_TIMEOUT_SECONDS = 6L
+
     fun createClient(ignoreSsl: Boolean = false): OkHttpClient {
         val builder = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS) // For WebSockets
             .writeTimeout(15, TimeUnit.SECONDS)
             .pingInterval(5, TimeUnit.SECONDS) // Automatic OkHttp WebSocket ping/pong to detect broken tunnels immediately
