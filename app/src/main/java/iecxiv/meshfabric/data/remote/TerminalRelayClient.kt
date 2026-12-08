@@ -215,7 +215,9 @@ class TerminalSession(
                         generation.runIfCurrent(epoch) {
                             if (activeSocket === webSocket && !isUserDisconnect) {
                                 traceTerminalFrame("binary", bytes.size)
-                                handleTerminalOutput(bytes.utf8())
+                                val frame = bytes.utf8()
+                                if (isTunnelControlMessage(frame)) return@runIfCurrent
+                                handleTerminalOutput(frame)
                             }
                         }
                     }
@@ -275,6 +277,10 @@ class TerminalSession(
         }
     }
 
+    // MeshCentral tunnel keep-alive/control JSON (ping/pong on ctrlChannel 102938) must never reach the terminal.
+    private fun isTunnelControlMessage(data: String): Boolean =
+        data.startsWith("{\"ctrlChannel\":\"102938\"") && data.trimEnd().endsWith("}")
+
     private fun handleIncomingData(epoch: Long, webSocket: WebSocket, data: String) {
         traceTerminalFrame("text", data.length)
         if (TerminalHandshakePolicy.shouldHandle(data, handshakeComplete)) {
@@ -296,6 +302,7 @@ class TerminalSession(
             }
             return
         }
+        if (isTunnelControlMessage(data)) return
         handleTerminalOutput(data)
     }
 
