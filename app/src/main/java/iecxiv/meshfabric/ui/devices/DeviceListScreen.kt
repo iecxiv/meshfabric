@@ -114,7 +114,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
     val searchFocus=remember { FocusRequester() }
     val keyboard=LocalSoftwareKeyboardController.current
     val focusManager=LocalFocusManager.current
-    var showSearch by remember { mutableStateOf(false) }
+    var showSearch by rememberSaveable { mutableStateOf(search.isNotEmpty()) }
+    var focusSearchOnShow by remember { mutableStateOf(false) }
     val disconnectAll = iecxiv.meshfabric.ui.settings.rememberDisconnectAllAction {
         viewModel.closeAllActiveSessions()
     }
@@ -155,6 +156,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
                     viewModel.searchQuery.value=""
                     focusManager.clearFocus(force=true)
                     keyboard?.hide()
+                    focusSearchOnShow=false
+                } else {
+                    focusSearchOnShow=true
                 }
                 showSearch=!showSearch
             },modifier=Modifier.size(38.dp)) {
@@ -178,7 +182,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
     }
         AnimatedVisibility(showSearch) {
             LaunchedEffect(showSearch) {
-                if(showSearch) {
+                if(showSearch && focusSearchOnShow) {
+                    focusSearchOnShow=false
                     withFrameNanos { }
                     searchFocus.requestFocus()
                     keyboard?.show()
