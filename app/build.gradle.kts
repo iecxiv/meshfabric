@@ -16,8 +16,8 @@ android {
         applicationId = "iecxiv.meshfabric"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10506
-        versionName = "1.5.6"
+        versionCode = 10507
+        versionName = "1.5.7"
         //20261023
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
