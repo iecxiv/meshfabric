@@ -184,6 +184,9 @@
     <string name="fr_medium">Medio</string>
     <string name="fr_slow">Lento</string>
     <string name="fr_very_slow">Muy lento</string>
+    <string name="additional_functions">Funciones adicionales</string>
+    <string name="floating_nav_pc">Flotante navegación PC</string>
+    <string name="floating_nav_android">Flotante navegación Android</string>
 
     <!-- Terminal -->
     <string name="terminal_title">Terminal: %1$s</string>
