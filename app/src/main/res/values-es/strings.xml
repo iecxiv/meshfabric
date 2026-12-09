@@ -187,6 +187,7 @@
     <string name="additional_functions">Funciones adicionales</string>
     <string name="floating_nav_pc">Flotante navegación PC</string>
     <string name="floating_nav_android">Flotante navegación Android</string>
+    <string name="android_unicode_keyboard">Teclado Android (Unicode)</string>
 
     <!-- Terminal -->
     <string name="terminal_title">Terminal: %1$s</string>
