@@ -853,6 +853,13 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
                                     navStore.setMode(nodeId, navMode)
                                 })
                             }
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.android_unicode_keyboard), fontSize = 12.sp)
+                                Switch(checked = androidKeyboard, onCheckedChange = {
+                                    androidKeyboard = it
+                                    navStore.setAndroidKeyboard(nodeId, it)
+                                })
+                            }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         HorizontalDivider()
