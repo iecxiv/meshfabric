@@ -116,13 +116,13 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
     var showKeyboardDialog by remember { mutableStateOf(false) }
     var showClipboardDialog by remember { mutableStateOf(false) }
     var showSettingsDialog by remember { mutableStateOf(false) }
-    val navStore = remember { FloatingNavStore(context) }
-    var navMode by remember(nodeId) { mutableStateOf(navStore.mode(nodeId)) }
     var showGestureHelp by rememberSaveable { mutableStateOf(false) }
     var textInput by remember { mutableStateOf("") }
     var sendClipboardInput by remember { mutableStateOf("") }
     val density = LocalDensity.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val navStore = remember { FloatingNavStore(context) }
+    var navMode by remember(nodeId) { mutableStateOf(navStore.mode(nodeId)) }
     val clipboard = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val pastedFromAndroidText = stringResource(R.string.pasted_from_android)
