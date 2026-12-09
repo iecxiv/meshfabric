@@ -836,23 +836,23 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
                                 Text(stringResource(R.string.lock_on_disconnect), fontSize = 12.sp)
                                 Switch(checked = settings.lockOnDisconnect, onCheckedChange = { viewModel.updateSettings(nodeId, settings.copy(lockOnDisconnect = it)) })
                             }
-                        }
-                        HorizontalDivider(Modifier.padding(vertical = 10.dp))
-                        Text(stringResource(R.string.additional_functions), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Spacer(Modifier.height(6.dp))
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.floating_nav_pc), fontSize = 12.sp)
-                            Switch(checked = navMode == FloatingNavMode.PC, onCheckedChange = {
-                                navMode = if (it) FloatingNavMode.PC else FloatingNavMode.NONE
-                                navStore.setMode(nodeId, navMode)
-                            })
-                        }
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.floating_nav_android), fontSize = 12.sp)
-                            Switch(checked = navMode == FloatingNavMode.ANDROID, onCheckedChange = {
-                                navMode = if (it) FloatingNavMode.ANDROID else FloatingNavMode.NONE
-                                navStore.setMode(nodeId, navMode)
-                            })
+                            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                            Text(stringResource(R.string.additional_functions), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.floating_nav_pc), fontSize = 12.sp)
+                                Switch(checked = navMode == FloatingNavMode.PC, onCheckedChange = {
+                                    navMode = if (it) FloatingNavMode.PC else FloatingNavMode.NONE
+                                    navStore.setMode(nodeId, navMode)
+                                })
+                            }
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.floating_nav_android), fontSize = 12.sp)
+                                Switch(checked = navMode == FloatingNavMode.ANDROID, onCheckedChange = {
+                                    navMode = if (it) FloatingNavMode.ANDROID else FloatingNavMode.NONE
+                                    navStore.setMode(nodeId, navMode)
+                                })
+                            }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         HorizontalDivider()
