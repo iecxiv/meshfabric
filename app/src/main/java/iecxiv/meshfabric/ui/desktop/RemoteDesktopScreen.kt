@@ -121,6 +121,8 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
     var sendClipboardInput by remember { mutableStateOf("") }
     val density = LocalDensity.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val navStore = remember { FloatingNavStore(context) }
+    var navMode by remember(nodeId) { mutableStateOf(navStore.mode(nodeId)) }
     val clipboard = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val pastedFromAndroidText = stringResource(R.string.pasted_from_android)
@@ -619,6 +621,19 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
                     }
                 }
             }
+            if (desktopKeyboardActive) {
+                val (px, py) = remember(nodeId) { navStore.position(nodeId) }
+                DesktopFloatingNav(
+                    mode = navMode,
+                    areaWidthPx = constraints.maxWidth.toFloat(),
+                    areaHeightPx = constraints.maxHeight.toFloat(),
+                    initialX = px, initialY = py,
+                    onMoved = { x, y -> navStore.setPosition(nodeId, x, y) },
+                    onKey = { viewModel.sendSingleKey(nodeId, it) },
+                    onAndroidBack = { viewModel.sendAndroidBack(nodeId) },
+                    onAndroidHome = { viewModel.sendAndroidHome(nodeId) }
+                )
+            }
         }
         if (showGestureHelp) DesktopGestureHelpDialog(onDismiss = { showGestureHelp = false })
         if (showKeyboardDialog) {
@@ -820,6 +835,23 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.lock_on_disconnect), fontSize = 12.sp)
                                 Switch(checked = settings.lockOnDisconnect, onCheckedChange = { viewModel.updateSettings(nodeId, settings.copy(lockOnDisconnect = it)) })
+                            }
+                            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                            Text(stringResource(R.string.additional_functions), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.floating_nav_pc), fontSize = 12.sp)
+                                Switch(checked = navMode == FloatingNavMode.PC, onCheckedChange = {
+                                    navMode = if (it) FloatingNavMode.PC else FloatingNavMode.NONE
+                                    navStore.setMode(nodeId, navMode)
+                                })
+                            }
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.floating_nav_android), fontSize = 12.sp)
+                                Switch(checked = navMode == FloatingNavMode.ANDROID, onCheckedChange = {
+                                    navMode = if (it) FloatingNavMode.ANDROID else FloatingNavMode.NONE
+                                    navStore.setMode(nodeId, navMode)
+                                })
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
