@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 
 enum class FloatingNavMode { NONE, PC, ANDROID }
 
-/** Per-device floating navigation preferences, keyed by MeshCentral nodeId. */
+/** Per-device desktop preferences, keyed by MeshCentral nodeId. */
 class FloatingNavStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("floating_nav", Context.MODE_PRIVATE)
 
@@ -44,6 +44,13 @@ class FloatingNavStore(context: Context) {
 
     fun setPosition(nodeId: String, x: Float, y: Float) {
         prefs.edit().putFloat("x_$nodeId", x).putFloat("y_$nodeId", y).apply()
+    }
+
+    /** Send letters and digits as Unicode (KVM command 85) instead of Windows virtual keys. */
+    fun androidKeyboard(nodeId: String): Boolean = prefs.getBoolean("android_kbd_$nodeId", false)
+
+    fun setAndroidKeyboard(nodeId: String, enabled: Boolean) {
+        prefs.edit().putBoolean("android_kbd_$nodeId", enabled).apply()
     }
 }
 

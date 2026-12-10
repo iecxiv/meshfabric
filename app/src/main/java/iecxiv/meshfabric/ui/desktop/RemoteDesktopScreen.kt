@@ -123,6 +123,8 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
     val context = androidx.compose.ui.platform.LocalContext.current
     val navStore = remember { FloatingNavStore(context) }
     var navMode by remember(nodeId) { mutableStateOf(navStore.mode(nodeId)) }
+    var androidKeyboard by remember(nodeId) { mutableStateOf(navStore.androidKeyboard(nodeId)) }
+    LaunchedEffect(nodeId, androidKeyboard) { viewModel.setUnicodeKeyboard(nodeId, androidKeyboard) }
     val clipboard = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val pastedFromAndroidText = stringResource(R.string.pasted_from_android)
@@ -851,6 +853,13 @@ fun RemoteDesktopScreen(nodeId: String, nodeName: String, viewModel: RemoteDeskt
                                 Switch(checked = navMode == FloatingNavMode.ANDROID, onCheckedChange = {
                                     navMode = if (it) FloatingNavMode.ANDROID else FloatingNavMode.NONE
                                     navStore.setMode(nodeId, navMode)
+                                })
+                            }
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Text(stringResource(R.string.android_unicode_keyboard), fontSize = 12.sp)
+                                Switch(checked = androidKeyboard, onCheckedChange = {
+                                    androidKeyboard = it
+                                    navStore.setAndroidKeyboard(nodeId, it)
                                 })
                             }
                         }

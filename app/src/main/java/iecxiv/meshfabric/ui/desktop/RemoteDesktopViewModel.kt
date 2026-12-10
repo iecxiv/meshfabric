@@ -30,6 +30,7 @@ class RemoteDesktopViewModel(
     private val primaryDrags = mutableMapOf<String, DesktopPrimaryDrag>()
     internal val desktopTapSequences = mutableMapOf<String, DesktopTapSequence>()
     private var foregroundNode: String? = null
+    private val unicodeKeyboardNodes: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     private fun primaryDrag(nodeId: String): DesktopPrimaryDrag = primaryDrags.getOrPut(nodeId) {
         DesktopPrimaryDrag(binding = {
@@ -242,6 +243,23 @@ class RemoteDesktopViewModel(
         return sessionManager?.isDesktopBarCollapsed() ?: false
     }
 
+    /** Android agents ignore Windows virtual keys for letters and digits; they only type Unicode (KVM command 85). */
+    fun setUnicodeKeyboard(nodeId: String, enabled: Boolean) {
+        if (enabled) unicodeKeyboardNodes.add(nodeId) else unicodeKeyboardNodes.remove(nodeId)
+    }
+
+    private fun androidTextPackets(text: String): Sequence<ByteArray> = sequence {
+        for (char in text) {
+            if (char.code < 128 && char.isLetterOrDigit()) {
+                for (up in 0..1) {
+                    yield(byteArrayOf(0, 85, 0, 7, up.toByte(), (char.code ushr 8).toByte(), char.code.toByte()))
+                }
+            } else {
+                yieldAll(DesktopTextEncoding.packets(char.toString()))
+            }
+        }
+    }
+
     fun sendUnicodeText(nodeId: String, text: String) {
         if (text.isEmpty()) return
         desktopTapSequences[nodeId]?.flush()
@@ -249,7 +267,8 @@ class RemoteDesktopViewModel(
         synchronized(session) {
             if (!session.isConnected() || session.isUserDisconnect) return
             val socket = session.webSocket ?: return
-            for (packet in DesktopTextEncoding.packets(text)) {
+            val packets = if (nodeId in unicodeKeyboardNodes) androidTextPackets(text) else DesktopTextEncoding.packets(text)
+            for (packet in packets) {
                 if (!socket.send(ByteString.of(*packet))) break
             }
         }
