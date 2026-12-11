@@ -74,14 +74,21 @@ internal fun DesktopFloatingNav(
     onAndroidBack: () -> Unit,
     onAndroidHome: () -> Unit
 ) {
+    // The position is a fraction (0..1) of the free travel range (area minus bubble), so it stays
+    // proportional when the area changes on rotation. These states are declared before the early
+    // return so a transient zero-sized layout during rotation does not reset them.
+    var fracX by remember { mutableFloatStateOf(initialX.coerceIn(0f, 1f)) }
+    var fracY by remember { mutableFloatStateOf(initialY.coerceIn(0f, 1f)) }
     if (mode == FloatingNavMode.NONE || areaWidthPx <= 0f || areaHeightPx <= 0f) return
     val density = LocalDensity.current
     val bubblePx = with(density) { 44.dp.toPx() }
     val panelWidthPx = with(density) { 150.dp.toPx() }
     val panelHeightPx = with(density) { 160.dp.toPx() }
     var expanded by remember { mutableStateOf(false) }
-    var x by remember(areaWidthPx) { mutableFloatStateOf((initialX * areaWidthPx).coerceIn(0f, (areaWidthPx - bubblePx).coerceAtLeast(0f))) }
-    var y by remember(areaHeightPx) { mutableFloatStateOf((initialY * areaHeightPx).coerceIn(0f, (areaHeightPx - bubblePx).coerceAtLeast(0f))) }
+    val maxX = (areaWidthPx - bubblePx).coerceAtLeast(0f)
+    val maxY = (areaHeightPx - bubblePx).coerceAtLeast(0f)
+    val x = fracX * maxX
+    val y = fracY * maxY
     val shownX = if (expanded) x.coerceAtMost((areaWidthPx - panelWidthPx).coerceAtLeast(0f)) else x
     val shownY = if (expanded) y.coerceAtMost((areaHeightPx - panelHeightPx).coerceAtLeast(0f)) else y
 
@@ -98,10 +105,10 @@ internal fun DesktopFloatingNav(
                             detectDragGestures(
                                 onDrag = { change, drag ->
                                     change.consume()
-                                    x = (x + drag.x).coerceIn(0f, (areaWidthPx - bubblePx).coerceAtLeast(0f))
-                                    y = (y + drag.y).coerceIn(0f, (areaHeightPx - bubblePx).coerceAtLeast(0f))
+                                    if (maxX > 0f) fracX = ((fracX * maxX + drag.x) / maxX).coerceIn(0f, 1f)
+                                    if (maxY > 0f) fracY = ((fracY * maxY + drag.y) / maxY).coerceIn(0f, 1f)
                                 },
-                                onDragEnd = { onMoved(x / areaWidthPx, y / areaHeightPx) }
+                                onDragEnd = { onMoved(fracX, fracY) }
                             )
                         }
                         .pointerInput(Unit) { detectTapGestures { expanded = true } }
